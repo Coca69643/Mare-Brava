@@ -1,0 +1,122 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Versões de build centralizadas — mudar aqui muda o projeto inteiro.
+ext {
+    gdxVersion = project.findProperty('gdxVersion') ?: '1.14.2'
+    compileSdkVersion = 35
+    minSdkVersion = 24        // Android 7.0: cobertura ampla + GLES3 estável
+    targetSdkVersion = 35
+}
+
+// Diretório onde as bibliotecas nativas (.so) são extraídas por ABI.
+def nativesDir = layout.buildDirectory.dir('generated/jniLibs')
+
+android {
+    namespace 'com.sinaleterno.game.android'
+    compileSdk compileSdkVersion
+
+    defaultConfig {
+        applicationId 'com.sinaleterno.game'
+        minSdk minSdkVersion
+        targetSdk targetSdkVersion
+        versionCode 1
+        versionName project.version
+
+        // PT-BR é a língua canônica; EN é a única tradução prevista por ora.
+        resConfigs 'pt-rBR', 'en'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.dev'
+            versionNameSuffix '-dev'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-rules.pro'), 'proguard-rules.pro'
+            // A assinatura fica fora do repositório (ver README). O build de release
+            // continua válido sem ela: o APK sai não assinado.
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/java']
+            assets.srcDirs = ['assets', '../core/assets']
+            jniLibs.srcDirs = [nativesDir]
+            res.srcDirs = ['src/main/res']
+            manifest.srcFile 'src/main/AndroidManifest.xml'
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // As .so do libGDX são extraídas por tarefa para um diretório gerado;
+            // o empacotamento legado garante compatibilidade com API 24.
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += ['META-INF/robovm/ios/robovm.xml']
+        }
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+    }
+}
+
+configurations {
+    natives
+}
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64"
+
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+}
+
+// Extrai as bibliotecas nativas do libGDX (uma por ABI) para jniLibs.
+tasks.register('copyAndroidNatives') {
+    def abis = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
+    def jars = configurations.natives
+    def target = nativesDir
+
+    inputs.files(jars)
+    outputs.dir(target)
+
+    doLast {
+        def root = target.get().asFile
+        abis.each { abi -> new File(root, abi).mkdirs() }
+        jars.files.each { jarFile ->
+            def abi = abis.find { jarFile.name.endsWith("natives-${it}.jar") }
+            if (abi == null) {
+                return
+            }
+            copy {
+                from zipTree(jarFile)
+                into new File(root, abi)
+                include '*.so'
+            }
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn 'copyAndroidNatives'
+}

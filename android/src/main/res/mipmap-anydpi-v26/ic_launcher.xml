@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SINAL ETERNO — ícone adaptativo (Android 8.0+).
+    Fundo e frente são vetores separados para que a máscara do launcher
+    (círculo, squircle, gota, qualquer OEM) nunca corte o símbolo.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <background android:drawable="@drawable/ic_launcher_background" />
+
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+
+    <!-- Ícone temático (Android 13+) -->
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+
+</adaptive-icon>

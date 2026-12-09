@@ -1,0 +1,25 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        google()
+    }
+    plugins {
+        // Versão única do Android Gradle Plugin para todo o projeto.
+        id 'com.android.application' version '8.9.1'
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.PREFER_SETTINGS
+    repositories {
+        mavenCentral()
+        google()
+        maven { url = uri('https://oss.sonatype.org/content/repositories/snapshots/') }
+    }
+}
+
+rootProject.name = 'sinaleterno'
+
+include 'core'
+include 'android'

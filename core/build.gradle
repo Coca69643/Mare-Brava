@@ -1,0 +1,34 @@
+plugins {
+    id 'java-library'
+}
+
+// Núcleo portável do jogo: toda a lógica roda aqui, sem tocar em APIs de Android.
+// O backend (android/desktop/iOS no futuro) apenas injeta serviços de plataforma.
+
+ext {
+    gdxVersion = project.findProperty('gdxVersion') ?: '1.14.2'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+dependencies {
+    api "com.badlogicgames.gdx:gdx:$gdxVersion"
+    api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+}
+
+// Recursos do jogo (áudio, textos, shaders) vão para o classpath do core e
+// são embalados no APK como assets do backend Android.
+sourceSets {
+    main {
+        resources {
+            srcDirs = ['assets', 'src/main/resources']
+        }
+    }
+}
+
+jar {
+    archiveBaseName = 'sinal-eterno-core'
+}

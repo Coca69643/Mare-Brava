@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Sinal Eterno</string>
+
+    <string name="app_description">An interrupted survival broadcast. You wake inside a block world that remembers someone. Feed the signal. Do not answer what answers.</string>
+
+    <string name="label_continue">Continue broadcast</string>
+    <string name="label_new_signal">Open a new signal</string>
+    <string name="label_settings">Receiver settings</string>
+    <string name="label_quit">Cut signal</string>
+
+    <string name="label_landscape_only">This game runs in landscape only.</string>
+
+</resources>

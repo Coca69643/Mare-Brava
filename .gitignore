@@ -1,0 +1,22 @@
+# Compilados
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Segredos de assinatura — NUNCA no repositório
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Símbolos de depuração de binários nativos
+*.symbols
+*.sym
+
+# Saída de ferramentas
+captures/
+.externalNativeBuild/
+.cxx/

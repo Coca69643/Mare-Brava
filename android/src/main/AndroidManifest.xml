@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        SINAL ETERNO — manifesto de produção.
+        Regra de ferro: o jogo é 100% paisagem, tela cheia imersiva, sem rede.
+        Nenhuma permissão é declarada: o jogo não coleta nada, não envia nada.
+    -->
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:hasFragileUserData="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:hardwareAccelerated="true"
+        android:largeHeap="true"
+        android:resizeableActivity="false"
+        android:theme="@style/Theme.SinalEterno">
+
+        <activity
+            android:name=".AndroidLauncher"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|touchscreen"
+            android:theme="@style/Theme.SinalEterno.NoSplash">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+                Nenhuma Activity de navegador, nenhum deep link: nada entra e nada
+                sai do jogo por fora. O jogo é uma sala fechada.
+            -->
+        </activity>
+
+        <!-- Sem serviços, sem receptores, sem provedores. -->
+    </application>
+
+</manifest>

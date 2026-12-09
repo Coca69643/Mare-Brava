@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Paleta canônica de SINAL ETERNO.
+        Todas as cores nascem do lore: o azul do monitor, o âmbar da fita,
+        o verde-ácido do fósforo, o vermelho do "SEM SINAL" e o breu.
+    -->
+    <color name="sinal_breu">#FF050506</color>          <!-- breu: o vazio entre transmissões -->
+    <color name="sinal_azul_monitor">#FF0B1B2A</color>   <!-- azul de tubo ligado -->
+    <color name="sinal_ambar_fita">#FFC99A4B</color>     <!-- âmbar de fita magnética -->
+    <color name="sinal_fosforo">#FF7FA89A</color>        <!-- verde-fósforo lavado -->
+    <color name="sinal_osso">#FFD9D3C6</color>           <!-- osso: a cor do texto antigo -->
+    <color name="sinal_sem_sinal">#FF7A1C1C</color>      <!-- vermelho seco, não vivo -->
+    <color name="sinal_cinza_chumbo">#FF2A2C2E</color>   <!-- chumbo: bordas e trilhos -->
+</resources>

@@ -1,0 +1,8 @@
+// Raiz do projeto — SINAL ETERNO
+// Motor: libGDX (Java puro no módulo :core) + backend Android (módulo :android).
+// Etapa 1: fundação, lore, identidade visual e shell Android.
+
+allprojects {
+    group = 'com.sinaleterno'
+    version = providers.gradleProperty('appVersionName').getOrElse('0.1.0-etapa1')
+}

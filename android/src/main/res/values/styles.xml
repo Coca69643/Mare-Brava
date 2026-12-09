@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SINAL ETERNO — tema raiz.
+    Fundo preto puro: a primeira coisa que o jogador vê nunca é "carregando",
+    é o escuro. Sem título na barra, sem cor de destaque amigável.
+-->
+<resources>
+
+    <style name="Theme.SinalEterno" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">@color/sinal_breu</item>
+        <item name="android:colorBackground">@color/sinal_breu</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowDisablePreview">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+    </style>
+
+    <!--
+        Variante usada pela Activity. Mantida separada porque o launcher do
+        libGDX esconde as barras por código; o tema só garante o pano de fundo
+        escuro entre o clique no ícone e o primeiro frame do motor.
+    -->
+    <style name="Theme.SinalEterno.NoSplash" parent="Theme.SinalEterno">
+        <item name="android:windowBackground">@drawable/splash_breu</item>
+    </style>
+
+</resources>

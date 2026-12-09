@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Textos visíveis ao sistema Android (launcher, ajustes, permissões de tela).
+    O texto narrativo do jogo NÃO mora aqui: ele é carregado pelo motor
+    (ver core/assets/lang). Aqui só o que o Android precisa ler.
+-->
+<resources>
+
+    <string name="app_name">Sinal Eterno</string>
+
+    <string name="app_description">Transmissão de sobrevivência interrompida. Você acorda dentro de um mundo feito de blocos que lembra alguém. Alimente o sinal. Não responda ao que responde.</string>
+
+    <!-- Rótulos curtos usados por diálogos e atalhos do sistema -->
+    <string name="label_continue">Continuar transmissão</string>
+    <string name="label_new_signal">Abrir novo sinal</string>
+    <string name="label_settings">Ajustes do receptor</string>
+    <string name="label_quit">Cortar sinal</string>
+
+    <!-- Aviso obrigatório de acessibilidade/imersão -->
+    <string name="label_landscape_only">Este jogo roda apenas em paisagem.</string>
+
+</resources>
