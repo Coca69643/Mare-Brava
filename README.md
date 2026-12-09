@@ -14,7 +14,7 @@ fechou em 1994 — e que nunca parou de gravar.**
 | **Plataforma** | Android (paisagem, tela cheia imersiva) |
 | **Motor** | libGDX (Java) — núcleo portável + backend Android |
 | **Gênero** | Sandbox de blocos em 1ª pessoa × terror psicológico |
-| **Versão** | `0.1.0-etapa1` |
+| **Versão** | `0.1.0-etapa3` |
 
 A história completa, os habitantes do mundo, o Protocolo 118:1 e os três finais
 estão em **[LORE.md](LORE.md)**. Leia antes de propor qualquer sistema novo: o
@@ -89,13 +89,40 @@ Detalhes completos em **[docs/CONTROLES.md](docs/CONTROLES.md)**.
 ```
 core/src/main/java/com/sinaleterno/game/
 ├── camera/   FirstPersonCamera, TensionState
-├── input/    TouchControls (analógico, botões, arrasto)
+├── world/    BlockWorld, Chunk, BlockType, Noise (geração de estúdio)
+├── gfx/      ChunkRenderer (face culling+orçamento), StudioEnvironment (2 shaders)
+├── horror/   Sanity, ParanoiaDirector, ParanoiaEvent, LoreFragment
+├── audio/    StudioAudio (síntese em tempo real, espacializado)
+├── input/    TouchControls (analógico, botões, arrasto, inspeção)
 ├── player/   Player (AABB, gravidade, fôlego, lâmpada, raycast DDA)
-├── world/    BlockWorld, BlockType
-├── gfx/      ChunkMesher, StudioEnvironment (2 shaders)
-├── ui/       Hud (geometria + legenda, sem arte genérica)
+├── ui/       Hud (geometria + legenda + cartão de fragmento)
 └── screens/  GameScreen (cena → FBO → sinal → HUD)
 ```
+
+---
+
+## Etapa 3 — mundo voxel, atmosfera e build
+
+Detalhes em **[docs/ETAPA3.md](docs/ETAPA3.md)**.
+
+- **Chunks 16×16×96** (mundo 128×96×128), **face culling**, remontagem com
+  orçamento de 2 chunks/frame, culling por distância e por frustum.
+- **Terreno de estúdio** determinístico (semente `1181`): piso em degraus,
+  paredes de painel que terminam sem motivo, pilhas de ensaio em grade, fossos
+  e rachaduras. Nada de montanha ou floresta — o mundo é montado.
+- **Iluminação por voxel**: luz fria do galpão + Lâmpada de Ensaio com
+  atenuação + oclusão por vizinhos. **Neblina densa e reagente** à Sintonia.
+- **Sintonia** (`horror/Sanity`) com entradas explícitas — escuridão, silêncio,
+  profundidade, construção — e nenhuma "cura".
+- **Paranoia sem jumpscare**: eventos só disparam quando o alvo está atrás ou
+  fora do cone de 100°. Pilhas mudam de lugar, vãos se fecham, a casa repete
+  suas construções tortas.
+- **13 fragmentos de lore** plantados no mundo, nunca em cutscene.
+- **Áudio 100% sintetizado** em tempo real (22 kHz estéreo): zumbido de 50 Hz,
+  estática de rádio, sussurro, passos — espacializados por pan/atenuação.
+- **Build**: `signingConfigs.debug` explícito, ABIs por `-Pabis=`, versão única
+  em `gradle.properties`, `gdx-freetype` removido. Script de verificação:
+  `tools/verify_build.sh`.
 
 ---
 
@@ -108,10 +135,19 @@ Pré-requisitos: **JDK 17** e **Android SDK 35** (ver
 export ANDROID_HOME="$HOME/Android/Sdk"     # ou local.properties com sdk.dir
 echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-./gradlew :core:compileJava                 # só o núcleo (não precisa de SDK)
-./gradlew :android:assembleDebug            # APK de depuração
+./tools/verify_build.sh                     # verifica JDK/SDK e compila o APK
+#  saída: android/build/outputs/apk/debug/android-debug.apk
 adb install -r android/build/outputs/apk/debug/android-debug.apk
+
+# atalhos
+./gradlew :core:compileJava                 # só o núcleo (não precisa de SDK)
+./gradlew :android:assembleDebug -Pabis=x86_64   # APK só para emulador
 ```
+
+> **Status do build nesta etapa:** o APK **não** foi compilado no ambiente de
+> desenvolvimento do agente (sem JVM, sem Android SDK, sem acesso ao Maven
+> Central). O passo a passo da auditoria feita no lugar, e o que ela NÃO cobre,
+> está em [docs/ETAPA3.md](docs/ETAPA3.md) §3.
 
 Versões: Gradle 8.13 · AGP 8.9.1 · libGDX 1.14.2 · Java 17.
 
@@ -130,14 +166,17 @@ Versões: Gradle 8.13 · AGP 8.9.1 · libGDX 1.14.2 · Java 17.
 4. **O núcleo não conhece o Android.** Toda regra de jogo vive em `:core`.
 5. **O 118:1 nunca é explicado.**
 6. **Nada de jump scare.** O horror vem de consequência, não de susto.
+7. **Nenhum asset de terceiros.** Nem textura, nem sample de áudio: o áudio é
+   sintetizado em código (`audio/StudioAudio`).
 
 ---
 
-## Próximo passo (Etapa 3 — sugerido)
+## Próximo passo (Etapa 4 — sugerido)
 
-Atlas de textura de palco pintado, chunking por região, áudio diegético
-(drone de 50 Hz, fita, trens de trena) e a primeira criatura: o **Homem de
-Costas**, que só se move quando o jogador pisca.
+Atlas de textura de palco pintado, remontagem de chunk em thread separada, e a
+primeira criatura: o **Homem de Costas**, que só se move quando o jogador
+pisca — com o Teste de Quadro (`ParanoiaDirector.isOutOfFrame`) já pronto para
+decidir quando ele pode andar.
 
 ---
 

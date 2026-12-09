@@ -3,7 +3,7 @@
 Documento de referência do que foi implementado, por que cada escolha existe,
 e o que **não** foi feito (para não haver surpresa na Etapa 3).
 
-![Layout do HUD em paisagem](hud-etapa2.png)
+![Layout do HUD em paisagem](hud-etapa3.png)
 
 > A imagem acima é gerada por `tools/preview_layout.py`, que usa as **mesmas
 > constantes** de `TouchControls.layout()`. Se um número divergir, a prévia é
@@ -131,20 +131,7 @@ o filtro nunca "dá susto", só piora devagar.
 
 ---
 
-## 5. Limites conhecidos desta etapa (honestidade técnica)
+## 5. Limites conhecidos desta etapa
 
-1. **Não há atlas de textura.** Blocos são coloridos por face. O lore pede
-   textura de palco pintado; fica para a Etapa 3.
-2. **A malha é remontada inteira** a cada bloco alterado. Em `48×16×48` isso é
-   imperceptível; a partir de mundos maiores, o caminho é chunking por região
-   (o laço de `ChunkMesher.emitBlockFaces` já é o mesmo).
-3. **Sem áudio.** Os pontos de integração existem (`stepDistance` acumulado,
-   `tension.spike()`), mas nenhum som é tocado.
-4. **Sem sombra nem oclusão.** A neblina e a cor por face fazem o trabalho de
-   profundidade.
-5. **Sem persistência.** Sair do jogo descarta o mundo — coerente com o lore,
-   mas provavelmente não com o jogador.
-6. **A prévia em `docs/hud-etapa2.png` é uma reconstrução**, não uma captura de
-   GPU. Este ambiente não tem JVM nem Android SDK; o código foi validado por
-   parser Java + auditoria linha a linha contra o fonte do libGDX 1.14.2, mas o
-   primeiro build/execução acontece na sua máquina.
+Ver `docs/ETAPA3.md` §5 — os limites atuais estão consolidados lá, junto com
+o que a Etapa 3 mudou nesta tela.

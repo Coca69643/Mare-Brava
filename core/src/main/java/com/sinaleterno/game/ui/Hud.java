@@ -103,6 +103,22 @@ public final class Hud implements Disposable {
     public void draw(OrthographicCamera uiCamera, TouchControls controls, Player player,
                      TensionState tension, boolean hasTarget, String targetName,
                      float uiWidth, float uiHeight) {
+        draw(uiCamera, controls, player, tension, hasTarget, targetName, uiWidth, uiHeight,
+                null, 0, 0, 0);
+    }
+
+    /**
+     * Desenho completo, com o estado de terror da Etapa 3.
+     *
+     * @param debug          linha de depuração (null = escondida)
+     * @param fragmentsFound fragmentos de lore já encontrados
+     * @param fragmentsTotal fragmentos plantados no mundo
+     * @param eventsFired    eventos de paranoia já disparados
+     */
+    public void draw(OrthographicCamera uiCamera, TouchControls controls, Player player,
+                     TensionState tension, boolean hasTarget, String targetName,
+                     float uiWidth, float uiHeight, String debug,
+                     int fragmentsFound, int fragmentsTotal, int eventsFired) {
 
         controls.draw(shapes, uiCamera, hudFade, tension.sintonia());
 
@@ -123,12 +139,18 @@ public final class Hud implements Disposable {
         shapes.rectLine(leftX, topY - 84f, leftX + stamW * ratio, topY - 84f,
                 player.exhausted() ? 2.6f : 1.8f);
 
-        // Sintonia: uma marca por estágio, no canto superior direito.
+        // Sintonia: oito marcas no canto superior direito. A mais alta pisca —
+        // o mundo está perto de te chamar por nome.
         float markX = uiWidth - pad - 6f;
-        for (int i = 0; i < 6; i++) {
-            float alpha = 0.16f + (tension.sintonia() > (i + 1) / 6f ? 0.55f : 0f);
+        float sanity = tension.sintonia();
+        for (int i = 0; i < 8; i++) {
+            boolean lit = sanity > (i + 1) / 8f;
+            float alpha = lit ? 0.62f : 0.14f;
+            if (lit && i == (int) (sanity * 8f) - 1) {
+                alpha *= 0.6f + 0.4f * MathUtils.sin(Gdx.graphics.getFrameId() * 0.09f);
+            }
             shapes.setColor(amber.r, amber.g, amber.b, alpha * hudFade);
-            shapes.rectLine(markX, topY - 60f - i * 9f, markX - 22f, topY - 60f - i * 9f, 1.6f);
+            shapes.rectLine(markX, topY - 58f - i * 8f, markX - 20f, topY - 58f - i * 8f, 1.6f);
         }
 
         // Lâmpada: um traço vertical que pulsa quando está acesa.
@@ -173,6 +195,14 @@ public final class Hud implements Disposable {
             font.draw(batch, "matéria: " + targetName, cx + 26f, cy + 6f);
         }
 
+        // Contadores discretos: fragmentos e eventos. Sem números grandes.
+        if (fragmentsTotal > 0 || eventsFired > 0) {
+            font.setColor(cold.r, cold.g, cold.b, 0.34f * hudFade);
+            font.draw(batch, "fragmentos " + fragmentsFound + "/" + fragmentsTotal
+                    + "   ·   o mundo mexeu " + eventsFired + "x",
+                    pad, uiHeight - 132f);
+        }
+
         // Sintonia alta vira texto: o mundo começa a falar com você.
         if (tension.sintonia() > 0.75f) {
             font.setColor(amber.r, amber.g, amber.b,
@@ -180,6 +210,13 @@ public final class Hud implements Disposable {
                             * hudFade);
             layout.setText(font, SINTONIZED_LINE);
             font.draw(batch, layout, cx - layout.width * 0.5f, uiHeight * 0.22f);
+        }
+
+        // Depuração (F3 no teclado / sempre no desktop): fraco, no rodapé.
+        if (debug != null) {
+            layout.setText(font, debug);
+            font.setColor(cold.r, cold.g, cold.b, 0.42f * hudFade);
+            font.draw(batch, layout, uiWidth - pad - layout.width, pad + 16f);
         }
 
         // Legenda: uma frase por vez.
@@ -200,6 +237,24 @@ public final class Hud implements Disposable {
     /** Textura 1x1 branca, para retângulos texturizados futuros (legendas). */
     public Texture whitePixel() {
         return white;
+    }
+
+    /**
+     * Acesso ao lote de texto para camadas que precisam escrever por cima do
+     * HUD (o cartão de fragmento). Mantido restrito de propósito: só a tela
+     * de jogo usa, e sempre entre begin()/end() próprios.
+     */
+    public SpriteBatch batch() {
+        return batch;
+    }
+
+    public BitmapFont font() {
+        return font;
+    }
+
+    /** Renderer de formas, para o fundo do cartão de fragmento. */
+    public ShapeRenderer shapes() {
+        return shapes;
     }
 
     @Override

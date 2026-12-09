@@ -19,6 +19,9 @@ dependencyResolutionManagement {
     }
 }
 
+// Versão única do jogo para todos os módulos (vem de gradle.properties).
+gradle.ext.gameVersion = providers.gradleProperty('appVersionName').getOrElse('0.1.0-etapa3')
+
 rootProject.name = 'sinaleterno'
 
 include 'core'

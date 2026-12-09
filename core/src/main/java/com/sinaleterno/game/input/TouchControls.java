@@ -56,7 +56,16 @@ public final class TouchControls extends InputAdapter {
         void onLook(float screenDeltaX, float screenDeltaY);
 
         void onTapCenter();
+
+        /**
+         * Toque curto na área central-lateral (o "mundo", fora dos botões):
+         * examinar/olhar de perto. Deliberadamente inofensivo.
+         */
+        void onInspect();
     }
+
+    /** Região invisível de "olhar de perto", entre os botões e o centro. */
+    private final Rectangle inspectZone = new Rectangle();
 
     // ------------------------------------------------------------------
     // Geometria (unidades lógicas)
@@ -165,6 +174,11 @@ public final class TouchControls extends InputAdapter {
         float midX = stickZone.x + STICK_RADIUS * 2.55f;
         btnRun.set(midX, stickZone.y + STICK_RADIUS * 0.85f, 0f);
         btnCrouch.set(midX, stickZone.y + STICK_RADIUS * 1.95f, 0f);
+
+        // Olhar de perto: faixa logo à esquerda dos botões, na altura do peito
+        // da tela. Não é um botão desenhado — é um gesto.
+        inspectZone.set(uiWidth * 0.55f, uiHeight * 0.62f,
+                uiWidth * 0.18f, uiHeight * 0.22f);
     }
 
     public float uiWidth() {
@@ -328,7 +342,13 @@ public final class TouchControls extends InputAdapter {
         }
         if (pointer == lookPointer) {
             if (lookTravel <= TAP_TRAVEL && lookDownTime <= TAP_TIME) {
-                listener.onTapCenter();
+                float ux = uiCoordinateX(screenX);
+                float uy = uiCoordinateY(screenY);
+                if (inspectZone.contains(ux, uy)) {
+                    listener.onInspect();
+                } else {
+                    listener.onTapCenter();
+                }
             }
             lookPointer = -1;
             return true;

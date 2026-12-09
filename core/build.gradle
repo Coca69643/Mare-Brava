@@ -16,7 +16,6 @@ java {
 
 dependencies {
     api "com.badlogicgames.gdx:gdx:$gdxVersion"
-    api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
 }
 
 // Recursos do jogo (áudio, textos, shaders) vão para o classpath do core e
@@ -29,6 +28,14 @@ sourceSets {
     }
 }
 
+// Versão do projeto (definida na raiz).
+version = gradle.ext.gameVersion
+
 jar {
     archiveBaseName = 'sinal-eterno-core'
+    // Manifesto explícito: evita metadados de build no jar consumido pelo AGP.
+    manifest {
+        attributes('Implementation-Title': 'SINAL ETERNO — core',
+                   'Implementation-Version': project.version)
+    }
 }

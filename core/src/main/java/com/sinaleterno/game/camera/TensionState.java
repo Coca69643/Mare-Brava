@@ -19,11 +19,22 @@ public final class TensionState {
     /** Tensão momentânea: sobe em corrida, escuridão, queda e impacto. */
     private float spike;
 
+    /** Deriva por segundo da Sintonia (o áudio e o HUD escutam isso). */
+    private float sintoniaDrift;
+
     /** Respiração afetiva: 0 = calma, 1 = ofegante. Segue fôlego e Sintonia. */
     private float breath;
 
     public float sintonia() {
         return sintonia;
+    }
+
+    public float sintoniaDrift() {
+        return sintoniaDrift;
+    }
+
+    public void setSintoniaDrift(float drift) {
+        sintoniaDrift = drift;
     }
 
     public void setSintonia(float value) {

@@ -34,34 +34,70 @@ public final class StudioEnvironment implements Disposable {
     private static final String BLOCK_VERT = String.join("\n",
             "attribute vec3 a_position;",
             "attribute vec4 a_color;",
+            "attribute float a_light;",
             "uniform mat4 u_projTrans;",
             "uniform vec3 u_camPos;",
             "varying vec4 v_color;",
+            "varying vec3 v_world;",
             "varying float v_dist;",
+            "varying float v_light;",
             "void main() {",
             "    v_color = a_color;",
+            "    v_world = a_position;",
+            "    v_light = a_light;",
             "    v_dist = distance(a_position, u_camPos);",
             "    gl_Position = u_projTrans * vec4(a_position, 1.0);",
             "}");
 
+    /**
+     * Iluminação por voxel, sem lightmap e sem sombra projetada.
+     *
+     * <p>Três termos, cada um resolvendo um problema diferente:</p>
+     * <ol>
+     *   <li><b>Luz de estúdio</b> — halo frio fraco. O galpão nunca chega a
+     *       preto absoluto; ele é breu com pó.</li>
+     *   <li><b>Lâmpada de Ensaio</b> — atenuação quadrática a partir dos olhos
+     *       do jogador, alcance curto, cor quente. É a única luz que o jogador
+     *       carrega, e ela não o protege de nada.</li>
+     *   <li><b>Oclusão por vizinhos</b> — o atributo {@code a_light} que o
+     *       renderizador calcula (0 = bloco cercado, 1 = bloco exposto).
+     *       É o que cria "canto escuro" sem buffer extra.</li>
+     * </ol>
+     *
+     * <p>A neblina vem depois da luz e tem começo curto: ver longe é um
+     * privilégio que a Sintonia cobra.</p>
+     */
     private static final String BLOCK_FRAG = String.join("\n",
             "#ifdef GL_ES",
             "precision mediump float;",
             "#endif",
             "varying vec4 v_color;",
+            "varying vec3 v_world;",
             "varying float v_dist;",
+            "varying float v_light;",
             "uniform vec3 u_fogColor;",
             "uniform float u_fogStart;",
             "uniform float u_fogEnd;",
-            "uniform float u_lightWarmth;",  // 0..1: tocha acesa aquece o breu
+            "uniform float u_lightWarmth;",
+            "uniform vec3 u_eyePos;",
+            "uniform float u_lampRange;",
+            "uniform float u_studioLight;",
             "void main() {",
             "    vec3 base = v_color.rgb;",
-            // A luz do estúdio é fria; o que o jogador segura é quente.
-            "    base.b *= mix(1.06, 0.86, u_lightWarmth);",
-            "    base.r *= mix(0.94, 1.16, u_lightWarmth);",
+            // 1. lâmpada: atenuação quadrática a partir dos olhos
+            "    float lampDist = distance(v_world, u_eyePos);",
+            "    float lamp = clamp(1.0 - lampDist / max(u_lampRange, 0.001), 0.0, 1.0);",
+            "    lamp = lamp * lamp * u_lightWarmth;",
+            // 2. oclusão por vizinhos
+            "    float ao = 0.50 + 0.50 * clamp(v_light, 0.0, 1.0);",
+            // 3. luz ambiente do estúdio (fria) + lâmpada (quente)
+            "    vec3 studio = vec3(0.17, 0.21, 0.25) * (u_studioLight * ao);",
+            "    vec3 warm = vec3(0.95, 0.72, 0.42) * (lamp * 1.45);",
+            "    vec3 lit = base * (studio + warm) * (0.70 + 0.40 * ao);",
+            // 4. neblina densa com curva suave
             "    float fog = clamp((v_dist - u_fogStart) / max(u_fogEnd - u_fogStart, 0.001), 0.0, 1.0);",
-            "    fog = fog * fog;",  // neblina densa perto do fim, fina perto do jogador
-            "    vec3 col = mix(base, u_fogColor, fog);",
+            "    fog = fog * fog * (3.0 - 2.0 * fog);",
+            "    vec3 col = mix(lit, u_fogColor, fog);",
             "    gl_FragColor = vec4(col, 1.0);",
             "}");
 
@@ -138,13 +174,16 @@ public final class StudioEnvironment implements Disposable {
         Gdx.app.log("StudioEnvironment", "shaders carregados");
     }
 
-    /** Nome dos uniforms usados por {@link com.sinaleterno.game.world.ChunkMesher}. */
+    /** Uniforms do shader de blocos, usados por {@link ChunkRenderer}. */
     public static final String U_PROJ_TRANS = "u_projTrans";
     public static final String U_CAM_POS = "u_camPos";
     public static final String U_FOG_COLOR = "u_fogColor";
     public static final String U_FOG_START = "u_fogStart";
     public static final String U_FOG_END = "u_fogEnd";
     public static final String U_LIGHT_WARMTH = "u_lightWarmth";
+    public static final String U_EYE_POS = "u_eyePos";
+    public static final String U_LAMP_RANGE = "u_lampRange";
+    public static final String U_STUDIO_LIGHT = "u_studioLight";
 
     /**
      * Define a cor da neblina. A neblina nunca é preta: é o ar do galpão,

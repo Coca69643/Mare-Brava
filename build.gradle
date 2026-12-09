@@ -1,8 +1,13 @@
 // Raiz do projeto — SINAL ETERNO
 // Motor: libGDX (Java puro no módulo :core) + backend Android (módulo :android).
-// Etapa 1: fundação, lore, identidade visual e shell Android.
+//
+// Este arquivo NÃO aplica plugins: o AGP é resolvido em settings.gradle
+// (pluginManagement) e aplicado apenas em :android. O :core é Java puro e
+// compila sem Android SDK nenhum — o que mantém a lógica testável fora
+// do aparelho.
 
 allprojects {
     group = 'com.sinaleterno'
-    version = providers.gradleProperty('appVersionName').getOrElse('0.1.0-etapa1')
+    // gameVersion é definido em settings.gradle, a partir de gradle.properties.
+    version = gradle.ext.gameVersion
 }

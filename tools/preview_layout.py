@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
 SINAL ETERNO — prévia do HUD de toque (documentação, não vai para o APK).
+Etapa 3: Sintonia com 8 marcas, contadores de fragmentos/eventos e linha de
+depuração (fps/chunks/faces) no rodapé direito.
 
 Este script NÃO é o jogo. Ele redesenha o layout de `TouchControls.layout()`
 usando as MESMAS constantes, para que a documentação e o código não divirjam.
@@ -166,15 +168,19 @@ def main():
     f = ImageFont.load_default()
     doc.text((mx + 26, my - 6), "matéria: pedra de gesso", font=f, fill=(217, 211, 198, 200))
 
-    # Fôlego e Sintonia.
+    # Fôlego e Sintonia (8 marcas na Etapa 3).
     doc.line([(34, 96), (34 + 132, 96)], fill=(127, 168, 154, 90), width=2)
     doc.line([(34, 96), (34 + 132 * 0.72, 96)], fill=(127, 168, 154, 220), width=3)
     doc.text((34, 108), "fôlego", font=f, fill=(127, 168, 154, 160))
-    for i in range(6):
-        on = i < 2
-        doc.line([(W - 34, 96 + i * 9), (W - 56, 96 + i * 9)],
-                 fill=(201, 154, 75, 220 if on else 60), width=2)
-    doc.text((W - 120, 158), "sintonia", font=f, fill=(201, 154, 75, 170))
+    for i in range(8):
+        on = i < 3
+        doc.line([(W - 34, 92 + i * 8), (W - 54, 92 + i * 8)],
+                 fill=(201, 154, 75, 220 if on else 50), width=2)
+    doc.text((W - 118, 168), "sintonia", font=f, fill=(201, 154, 75, 170))
+    doc.text((34, 132), "fragmentos 1/3   ·   o mundo mexeu 2x", font=f,
+             fill=(127, 168, 154, 90))
+    doc.text((W - 372, H - 22), "58 fps · chunks 9/64 · faces 21k · sintonia 0.34",
+             font=f, fill=(127, 168, 154, 110))
 
     # Lâmpada no HUD.
     doc.line([(34, H - 138), (34, H - 110)], fill=(201, 154, 75, 220), width=3)
@@ -184,7 +190,7 @@ def main():
     img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
     here = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.normpath(os.path.join(here, "..", "docs", "hud-etapa2.png"))
+    out = os.path.normpath(os.path.join(here, "..", "docs", "hud-etapa3.png"))
     img.save(out, optimize=True)
     print("gerado:", out)
 
