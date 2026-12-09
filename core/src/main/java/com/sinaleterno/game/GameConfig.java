@@ -37,6 +37,13 @@ public final class GameConfig {
     /** Nome do arquivo de save. O ponto não é o ponto. */
     public static final String SAVE_FILE = "transmissao.sav";
 
+    // --- Mundo (Etapa 2) ---
+    /** Alcance da mão do jogador, em blocos. Curto de propósito: é um corpo. */
+    public static final int REACH_BLOCKS = 5;
+
+    /** Altura lógica do HUD de toque; a largura segue a proporção da tela. */
+    public static final float UI_HEIGHT = 720f;
+
     /** Texto de abertura exibido no boot (Etapa 2). Deve caber numa noite. */
     public static final String SIGN_ON_LINE =
             "Boa noite. Estamos prontos para começar de novo.";

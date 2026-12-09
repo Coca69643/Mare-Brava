@@ -1,55 +1,52 @@
 package com.sinaleterno.game;
 
-import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.Input;
+import com.sinaleterno.game.screens.GameScreen;
 
 /**
  * Ponto de entrada portável de SINAL ETERNO.
  *
- * <p>Etapa 1: esta classe apenas prova o encanamento (backend Android -> núcleo
- * libGDX -> orientação/tela cheia). O motor 3D de blocos, os controles e a
- * camada de horror psicológico entram na Etapa 2, sobre esta mesma base.</p>
+ * <p>Um {@link Game} mínimo: a Etapa 2 tem uma única tela jogável
+ * ({@link GameScreen}). O menu, a pausa narrativa e as telas de
+ * fita entram depois, sobre esta mesma estrutura.</p>
  */
-public class SinalEternoGame extends ApplicationAdapter {
+public class SinalEternoGame extends Game {
 
-    private boolean firstFrameLogged;
+    private GameScreen gameScreen;
 
     @Override
     public void create() {
-        // A tela cheia imersiva é pedida pelo backend no onCreate; aqui só confirmamos.
-        Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);
-        Gdx.app.log("SinalEterno", "Receptor em linha. Protocolo " + GameConfig.PROTOCOL + ".");
-        Gdx.input.setCatchKey(com.badlogic.gdx.Input.Keys.BACK, true);
-    }
+        Gdx.app.setLogLevel(Application.LOG_INFO);
+        Gdx.app.log("SinalEterno", "Receptor em linha. Protocolo "
+                + GameConfig.PROTOCOL + ".");
 
-    @Override
-    public void render() {
-        ScreenUtils.clear(0.02f, 0.02f, 0.024f, 1f);
-        if (!firstFrameLogged) {
-            firstFrameLogged = true;
-            Gdx.app.log("SinalEterno", "Primeiro frame: " + Gdx.graphics.getWidth() + "x"
-                    + Gdx.graphics.getHeight() + " @ " + Gdx.graphics.getBackBufferScale());
-        }
-    }
+        // BACK é do jogo, não do sistema: o Android só "volta" se o jogo deixar.
+        Gdx.input.setCatchKey(Input.Keys.BACK, true);
 
-    @Override
-    public void resize(int width, int height) {
-        // A camada de UI da Etapa 2 recalcula o viewport aqui.
+        gameScreen = new GameScreen();
+        setScreen(gameScreen);
     }
 
     @Override
     public void pause() {
+        super.pause();
         Gdx.app.log("SinalEterno", "Sinal perdido (pause).");
     }
 
     @Override
     public void resume() {
+        super.resume();
         Gdx.app.log("SinalEterno", "Sinal recapturado (resume).");
     }
 
     @Override
     public void dispose() {
-        // Nenhum recurso persistente ainda.
+        if (gameScreen != null) {
+            gameScreen.dispose();
+        }
+        super.dispose();
     }
 }

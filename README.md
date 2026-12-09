@@ -22,9 +22,8 @@ Apêndice B é um checklist obrigatório.
 
 ---
 
-## Etapa 1 — o que existe neste repositório
+## Etapa 1 — fundação
 
-Esta é a fundação. **Não há motor 3D nem controles ainda** — de propósito.
 
 1. **Limpeza** — o protótipo web anterior (`index.html`, `script.js`,
    `style.css`, `manifest.json`) foi removido. Começo do zero.
@@ -69,6 +68,37 @@ Esta é a fundação. **Não há motor 3D nem controles ainda** — de propósit
 
 ---
 
+## Etapa 2 — controles e câmera em primeira pessoa
+
+Detalhes completos em **[docs/CONTROLES.md](docs/CONTROLES.md)**.
+
+- **Câmera com corpo**: olhar suavizado + respiração + head-bobbing, todos
+  escalando com a **Sintonia** (o "sanidade" do lore). Micro-tremor entra
+  acima de `0.55`; agachar abaixa os olhos de 1,68 m para 1,02 m.
+- **Analógico flutuante** no canto inferior esquerdo, com deadzone, ponteiro
+  dedicado (multi-touch real) e **correr alternável com fôlego** (exaustão
+  custa velocidade e soma tensão) e **agachar** que respeita teto baixo.
+- **Metade direita inteira** gira a câmera por arrasto; toque curto é "escutar".
+- **Quatro botões mínimos** à direita: pular, quebrar/interagir, colocar e a
+  **Lâmpada de Ensaio** (fonte de luz do estúdio: ilumina, não protege, e a
+  carga acaba sem aviso).
+- **Cena necessária**: mundo 48×16×48 determinístico, mesclagem por face
+  exposta, neblina de estúdio, camada de sinal (grão/vinheta/rasgo) e HUD
+  narrativo sem barras de vida.
+
+```
+core/src/main/java/com/sinaleterno/game/
+├── camera/   FirstPersonCamera, TensionState
+├── input/    TouchControls (analógico, botões, arrasto)
+├── player/   Player (AABB, gravidade, fôlego, lâmpada, raycast DDA)
+├── world/    BlockWorld, BlockType
+├── gfx/      ChunkMesher, StudioEnvironment (2 shaders)
+├── ui/       Hud (geometria + legenda, sem arte genérica)
+└── screens/  GameScreen (cena → FBO → sinal → HUD)
+```
+
+---
+
 ## Compilar
 
 Pré-requisitos: **JDK 17** e **Android SDK 35** (ver
@@ -103,12 +133,11 @@ Versões: Gradle 8.13 · AGP 8.9.1 · libGDX 1.14.2 · Java 17.
 
 ---
 
-## Próximo passo (Etapa 2)
+## Próximo passo (Etapa 3 — sugerido)
 
-Motor 3D de blocos (chunked meshing, culling, iluminação quente de estúdio) e
-controles de toque em paisagem — com dois botões na borda inferior, analógico
-virtual à esquerda e arrasto de câmera à direita, respeitando o "sem HUD
-genérico" do lore.
+Atlas de textura de palco pintado, chunking por região, áudio diegético
+(drone de 50 Hz, fita, trens de trena) e a primeira criatura: o **Homem de
+Costas**, que só se move quando o jogador pisca.
 
 ---
 
