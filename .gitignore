@@ -1,0 +1,9 @@
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+game/dist/
+game/fonts/
+local.properties
+*.keystore
+*.jks
