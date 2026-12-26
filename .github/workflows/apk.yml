@@ -51,9 +51,9 @@ jobs:
         run: |
           mkdir -p game/fonts
           base=https://raw.githubusercontent.com/google/fonts/main/ofl
-          curl -fsSL -o game/fonts/alfaslabone.ttf "$base/alfaslabone/AlfaSlabOne-Regular.ttf" || true
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o game/fonts/alfaslabone.ttf "$base/alfaslabone/AlfaSlabOne-Regular.ttf" || true
           for w in Medium SemiBold Bold; do
-            curl -fsSL -o "game/fonts/barlow-$w.ttf" "$base/barlowsemicondensed/BarlowSemiCondensed-$w.ttf" || true
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "game/fonts/barlow-$w.ttf" "$base/barlowsemicondensed/BarlowSemiCondensed-$w.ttf" || true
           done
 
       - name: Montar o jogo
@@ -64,7 +64,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/marebrava.keystore"
+            echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/marebrava.keystore"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/marebrava.keystore" >> "$GITHUB_ENV"
             echo "SIGNING_NOTE=Assinado com a chave fixa do projeto." >> "$GITHUB_ENV"
           else
