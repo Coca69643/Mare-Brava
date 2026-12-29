@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="background">#0A2A33</color>
-    <color name="icon_background">#0E4A5C</color>
-    <style name="AppTheme" parent="android:Theme.Material.NoActionBar.Fullscreen">
-        <item name="android:windowBackground">@color/background</item>
-    </style>
-</resources>
