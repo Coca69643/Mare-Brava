@@ -6,6 +6,13 @@ adb logcat -c
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1
 sleep 45
+diagnostico() {   # se o jogo não estiver rodando, guarda o motivo no registro
+  echo "DIAG-INICIO $1"
+  adb logcat -d -b crash | tail -60
+  adb logcat -d | grep -iE 'marebrava|godot|fatal signal|F DEBUG|F libc|am_crash|am_proc_died|Force finishing|lowmemorykiller|EGL_|ANGLE|OpenGL' | tail -90
+  echo "DIAG-FIM"
+}
+adb shell pidof $pkg >/dev/null || diagnostico "depois de abrir"
 adb exec-out screencap -p > abertura.png
 read -r w h <<< "$(python3 -c 'import struct;d=open("abertura.png","rb").read(24);print(*struct.unpack(">II",d[16:24]))')"
 echo "tela: $w x $h"
@@ -32,4 +39,4 @@ for f in abertura jogo toque ataque pausa; do
 done
 adb logcat -d | grep -E 'godot|FATAL|AndroidRuntime' | grep -E 'ERROR|FATAL|E godot|E AndroidRuntime|OpenGL' | head -30
 echo "erros-de-shader: $(adb logcat -d | grep -cE 'Program linking failed|SHADER ERROR')"
-adb shell pidof $pkg && echo "JOGO-ABERTO" || echo "JOGO-FECHOU"
+if adb shell pidof $pkg; then echo "JOGO-ABERTO"; else diagnostico "no fim"; echo "JOGO-FECHOU"; exit 1; fi
