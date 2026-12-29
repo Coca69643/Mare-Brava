@@ -12,7 +12,16 @@ echo "tela: $w x $h"
 adb shell input tap $((w * 344 / 1280)) $((h * 307 / 576))
 sleep 40
 adb exec-out screencap -p > jogo.png
-for f in abertura jogo; do
+# controles de toque (coordenadas da tela base 1280x576)
+px() { echo $(($1 * h / 576)); }
+adb shell input swipe $(px 800) $(px 260) $(px 1010) $(px 270) 500
+adb shell input swipe $(px 170) $(px 440) $(px 170) $(px 340) 2500
+adb exec-out screencap -p > toque.png
+adb shell input swipe $(px 1148) $(px 448) $(px 1148) $(px 448) 700
+adb shell input keyevent 4
+sleep 4
+adb exec-out screencap -p > pausa.png
+for f in abertura jogo toque pausa; do
   python3 -c "from PIL import Image; im=Image.open('$f.png').convert('RGB'); im.resize((800, im.height*800//im.width)).save('$f.jpg', quality=62)"
   echo "INICIO-$f"; base64 -w 3000 $f.jpg; echo "FIM-$f"
 done

@@ -14,6 +14,7 @@ var pitch := -0.06
 var act := ""            # "", "charge", "light", "heavy"
 var at := 0.0
 var holding := false
+var want_tap := false
 var side := 1.0
 var hit_done := false
 var power := 1.0
@@ -102,11 +103,14 @@ func forward() -> Vector3:
 
 func attack_down() -> void:
 	holding = true
+	want_tap = false
 
 func attack_up() -> void:
 	holding = false
 	if act == "charge":
 		_release()
+	else:
+		want_tap = true   # toque rápido ou durante outro golpe: fica na fila
 
 func _release() -> void:
 	var heavy := at > 0.34
@@ -259,10 +263,13 @@ func step(delta: float) -> void:
 	cam.fov = lerpf(cam.fov, 74.0 if dodge_t > 0.0 else 66.0, minf(1.0, delta * 12.0))
 
 	at += delta
-	if act == "" and holding:
+	if act == "" and (holding or want_tap):
 		act = "charge"
 		at = 0.0
 		_assist()
+		if not holding:
+			want_tap = false
+			_release()
 	var idle := [REST[0] + Vector3(cos(bob * 0.5) * 0.012, absf(sin(bob * 0.5)) * 0.018, 0), REST[1]]
 	var up := [Vector3(0.46, -0.4, -0.78), Vector3(8, -12, -30)]
 	match act:

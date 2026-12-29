@@ -48,6 +48,7 @@ func reset() -> void:
 	atk_id = -1
 	if game.player:
 		game.player.holding = false
+		game.player.want_tap = false
 
 func take_look() -> Vector2:
 	var l := _look
