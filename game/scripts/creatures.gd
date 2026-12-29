@@ -102,6 +102,7 @@ class Base extends Node3D:
 				body.position.y -= delta * (0.15 if st < 0.5 else 1.1)
 				body.rotation.z = move_toward(body.rotation.z, 1.3, delta * 4.0)
 				if st > 1.7:
+					game.enemies.erase(self)   # sai da lista antes de ser apagado da memória
 					queue_free()
 				return
 		if pull_t > 0.0:

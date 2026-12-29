@@ -58,6 +58,10 @@ jobs:
       - name: Gerar o APK
         run: |
           ./godot --headless --path game --import
+          # erro de script durante o jogo derruba a compilação
+          timeout 200 ./godot --headless --fixed-fps 60 --path game -s tools/teste_morte.gd > teste.log 2>&1 || { cat teste.log; exit 1; }
+          cat teste.log; grep -q 'TESTE-MORTE ok' teste.log
+          if grep -q 'SCRIPT ERROR' teste.log; then exit 1; fi
           mkdir -p out
           ./godot --headless --path game --export-release Android "$PWD/out/MareBrava.apk"
           test -s out/MareBrava.apk
