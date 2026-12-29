@@ -3,6 +3,7 @@
 pkg=io.github.coca69643.marebrava
 adb install out/teste.apk || exit 1
 adb logcat -c
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1
 sleep 45
 adb exec-out screencap -p > abertura.png
