@@ -16,12 +16,17 @@ adb exec-out screencap -p > jogo.png
 px() { echo $(($1 * h / 576)); }
 adb shell input swipe $(px 800) $(px 260) $(px 1010) $(px 270) 500
 adb shell input swipe $(px 170) $(px 440) $(px 170) $(px 340) 2500
+sleep 8   # emulador lento: espera o toque ser solto; o analógico deve voltar ao centro
 adb exec-out screencap -p > toque.png
-adb shell input swipe $(px 1148) $(px 448) $(px 1148) $(px 448) 700
+# segura o ataque: o anel de carga deve aparecer no botão
+adb shell input swipe $(px 1148) $(px 448) $(px 1148) $(px 448) 9000 &
+sleep 7
+adb exec-out screencap -p > ataque.png
+wait
 adb shell input keyevent 4
 sleep 4
 adb exec-out screencap -p > pausa.png
-for f in abertura jogo toque pausa; do
+for f in abertura jogo toque ataque pausa; do
   python3 -c "from PIL import Image; im=Image.open('$f.png').convert('RGB'); im.resize((800, im.height*800//im.width)).save('$f.jpg', quality=62)"
   echo "INICIO-$f"; base64 -w 3000 $f.jpg; echo "FIM-$f"
 done
