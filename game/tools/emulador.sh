@@ -16,7 +16,7 @@ adb shell pidof $pkg >/dev/null || diagnostico "depois de abrir"
 adb exec-out screencap -p > abertura.png
 read -r w h <<< "$(python3 -c 'import struct;d=open("abertura.png","rb").read(24);print(*struct.unpack(">II",d[16:24]))')"
 echo "tela: $w x $h"
-adb shell input tap $((w * 344 / 1280)) $((h * 307 / 576))
+adb shell input tap $((w * 260 / 1280)) $((h * 317 / 576))
 sleep 40
 adb exec-out screencap -p > jogo.png
 # controles de toque (coordenadas da tela base 1280x576)
@@ -30,6 +30,11 @@ adb shell input swipe $(px 1148) $(px 448) $(px 1148) $(px 448) 9000 &
 sleep 7
 adb exec-out screencap -p > ataque.png
 wait
+# chute e pulo
+adb shell input tap $(px 992) $(px 499)
+sleep 3
+adb shell input tap $(px 1190) $(px 290)
+sleep 5
 adb shell input keyevent 4
 sleep 4
 adb exec-out screencap -p > pausa.png

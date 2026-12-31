@@ -58,9 +58,9 @@ jobs:
       - name: Gerar o APK
         run: |
           ./godot --headless --path game --import
-          # erro de script durante o jogo derruba a compilação
-          timeout 200 ./godot --headless --fixed-fps 60 --path game -s tools/teste_morte.gd > teste.log 2>&1 || { cat teste.log; exit 1; }
-          cat teste.log; grep -q 'TESTE-MORTE ok' teste.log
+          # um robô joga a torre inteira; se travar ou der erro de script, a compilação para
+          timeout 600 ./godot --headless --fixed-fps 60 --path game -s tools/teste_logica.gd > teste.log 2>&1 || { cat teste.log; exit 1; }
+          cat teste.log; grep -q 'TESTE-LOGICA ok' teste.log
           if grep -q 'SCRIPT ERROR' teste.log; then exit 1; fi
           mkdir -p out
           ./godot --headless --path game --export-release Android "$PWD/out/MareBrava.apk"
@@ -98,3 +98,14 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim
           script: bash game/tools/emulador.sh
+      # versão com "teste" no nome: vira pré-lançamento, sem tomar o lugar da versão oficial
+      - name: Publicar a versão de teste
+        if: github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(sed -n 's/^version\/name="\(.*\)"$/\1/p' game/export_presets.cfg)"
+          case "$v" in *teste*) ;; *) exit 0 ;; esac
+          gh release create "v$v" out/MareBrava.apk --prerelease --title "Maré Brava $v" \
+            --notes "Versão de teste. Instale o arquivo MareBrava.apk por cima da versão atual (Android 7 ou mais novo)." \
+            --target "$GITHUB_SHA" || gh release upload "v$v" out/MareBrava.apk --clobber

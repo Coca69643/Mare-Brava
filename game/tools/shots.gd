@@ -1,6 +1,8 @@
 # Só para desenvolvimento: monta cenas e salva prints.  godot --path game -- --shot=all
 extends Node
 
+const Map = preload("res://scripts/tower_map.gd")
+
 var game
 var which := "all"
 var out := "/home/claude/godot/shots/"
@@ -18,168 +20,172 @@ func snap(name: String) -> void:
 	get_viewport().get_texture().get_image().save_png(out + name + ".png")
 	print("shot ", name, " draws=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 
-func sim(seconds: float) -> void:
-	var t := 0.0
-	while t < seconds and game.state == "play":
-		game.step_play(1.0 / 30.0)
-		t += 1.0 / 30.0
-
 func want(n: String) -> bool:
 	return which == "all" or which.split(",").has(n)
 
-func floor_scene(n: int, kinds: Array) -> void:
+func sim(seconds: float) -> void:
+	for i in int(seconds * 30.0):
+		if game.state != "play":
+			return
+		game.hp = game.max_hp
+		game.step_play(1.0 / 30.0)
+		game.tower.flash = 0.0
+		game.tower.thunder_in = 9.0
+
+func scene(s: float, r: float, look: float, pitch := -0.08, goal := "subir_oficina", water := -0.35) -> void:
 	game.start_run()
-	game.load_floor(n)
 	game.set_process(false)
-	game.wave = 99
-	game.cleared = false
-	var i := 0
-	for k in kinds:
-		var at := Vector3([-1.5, 1.6, 0.1, -3.0][i % 4], 0, [1.4, 1.2, -0.6, 0.0][i % 4])
-		if k == "boss":
-			at = Vector3(0, 0, 0.2)
-		game.spawn_enemy(k, at)
-		i += 1
-	for e in game.enemies:
-		e.body.position.y = 0.0
-		e.begin("chase")
+	game.stage = goal
+	game.tower.water_y = water
+	for n in ["oficina", "bombas", "relogio"]:
+		if game.tower.map.marks[n + "_fim"] < s:
+			game.tower.open_gate(n)
+	var y: float = game.tower.map.height(s)
+	game.player.position = Map.polar(s, r, y)
+	game.player.fall_from = y
+	game.player.yaw = atan2(-cos(s), sin(s)) + look
+	game.player.pitch = pitch
+	for t in game.triggers():
+		game.fired[t[1]] = true
+	game.fired["primeiro"] = true
+	game.hud.banner_t = 0.0
+	game.time = 5.0
+
+func shoot(name: String, seconds := 0.6) -> void:
+	sim(seconds)
+	game.hud.banner_t = 0.0
+	game.hud.hurt = 0.0
+	await frames(5)
+	await snap(name)
+
+func foe(kind: String, ahead: float, side := 0.0):
+	var p = game.player
+	var f: Vector3 = p.forward()
+	var right := Vector3(-f.z, 0, f.x)
+	var e = game.spawn(kind, p.position + f * ahead + right * side)
+	if e != null:
 		e.speed = 0.0
 		e.windup = 99.0
-	game.hud.banner_t = 0.0
-	for j in 10:
-		game.step_play(1.0 / 30.0)
-		game.level.flash = 0.0
-	await frames(4)
+		for i in 40:
+			e.step(1.0 / 30.0)
+	return e
 
 func run() -> void:
 	game.save.quality = 3
 	game.save.sound = false
+	game.save.perks = {}
 	game.apply_settings()
 	await frames(5)
+	var m
 	if want("title"):
 		game.title_scene.t = 3.0
 		await frames(12)
 		await snap("title")
-	if want("floor"):
-		await floor_scene(1, ["crab", "crab"])
-		await snap("floor1")
-		await floor_scene(2, ["eel", "crab"])
-		game.player.yaw = 0.2
-		sim(0.4)
-		await frames(3)
-		await snap("floor2")
-		await floor_scene(3, ["diver", "crab"])
-		await snap("floor3")
-		await floor_scene(5, ["boss"])
-		game.player.pitch = 0.08
-		sim(0.2)
-		await frames(3)
-		await snap("boss")
-	if want("swing"):
-		await floor_scene(1, ["crab"])
+	if want("tower"):
+		scene(6.0, 4.6, 0.25, 0.12)
+		game.player.position = Map.polar(6.0, 4.6, 0)
+		await shoot("t1_terreo")
+		scene(0.55 + 2.2, 5.5, 0.25, 0.1)
+		await shoot("t2_escada")
+		scene(0.55 + 2.2, 4.8, 1.3, 0.25)
+		await shoot("t3_vao_cima")
+		scene(0.55 + 4.6, 4.8, 1.4, -0.75)
+		await shoot("t4_vao_baixo", 0.2)
+		m = game
+		scene(7.3, 5.0, 0.2, -0.05, "manivela")
+		await shoot("t5_oficina")
+		scene(13.3, 4.2, -0.35, -0.1, "bombear", 6.8)
+		await shoot("t6_bombas")
+		scene(18.4, 8.3, 0.0, -0.05, "galeria", 3.0)
+		await shoot("t7_galeria")
+		scene(23.6, 5.0, 0.2, 0.0, "corda", 8.0)
+		await shoot("t8_relogio")
+		scene(31.0, 5.0, 0.6, 0.0, "farol", 16.0)
+		game.player.position = Map.polar(2.0, 4.5, game.tower.map.top_y)
+		game.player.yaw = atan2(2.0 - 0.0, 0.0)
+		game.player.yaw = atan2(sin(2.0), cos(2.0))
+		await shoot("t9_lanterna")
+	if want("foes"):
+		scene(6.0, 4.6, 0.0, -0.18)
+		game.player.position = Vector3(0, 0, 2.2)
+		game.player.yaw = 0.0
+		foe("drowned", 2.4, -0.6)
+		foe("crab", 1.9, 0.9)
+		await shoot("f1_terreo", 0.3)
+		scene(7.4, 5.0, 0.0, -0.08, "manivela")
+		foe("bell", 2.6, 0.0)
+		await shoot("f2_sineiro", 0.3)
+		scene(31.0, 5.0, 0.0, 0.02, "faroleiro", 14.0)
+		game.player.position = Map.polar(0.5, 5.6, game.tower.map.top_y)
+		game.player.yaw = atan2(sin(0.5), cos(0.5))
+		foe("keeper", 3.6, 0.0)
+		await shoot("f3_faroleiro", 0.3)
+		scene(3.05, 4.8, 1.57, -0.5, "subir_oficina", 0.7)
+		m = game.spawn_s("moray", 3.05)
+		for i in 200:
+			game.hp = game.max_hp
+			game.step_play(1.0 / 30.0)
+			if m.state == "peek" and m.st > 0.7:
+				break
+		game.hud.banner_t = 0.0
+		await frames(5)
+		await snap("f4_moreia")
+		scene(7.4, 5.0, 0.0, -0.08, "manivela")
+		var bell = foe("bell", 2.4, 0.0)
+		bell.rotation.y += 0.9
+		await shoot("f5_sineiro_lado", 0.3)
+		scene(6.0, 4.6, 0.0, -0.15)
+		game.player.position = Vector3(0, 0, 2.2)
+		game.player.yaw = 0.0
+		var d = foe("drowned", 1.9, 0.0)
+		d.rotation.y += 0.7
+		await shoot("f6_afogado_lado", 0.3)
+	if want("act"):
+		scene(6.0, 4.6, 0.0, -0.1)
+		game.player.position = Vector3(0, 0, 2.2)
+		game.player.yaw = 0.0
+		foe("drowned", 1.6, 0.0)
 		game.player.attack_down()
-		sim(0.6)
-		await frames(2)
-		await snap("charge")
+		await shoot("a1_carga", 0.5)
 		game.player.attack_up()
 		sim(0.14)
-		await frames(2)
-		await snap("slam")
-	if want("door"):
-		await floor_scene(4, [])
-		game.player.position = Vector3(0, 0, -3.5)
-		game.wave = 99
-		sim(1.6)
-		await get_tree().create_timer(1.5).timeout
-		await snap("door")
-	if want("perf"):
-		for q in [1, 2, 3]:
-			game.save.quality = q
-			await floor_scene(4, ["crab", "eel", "diver", "crab"])
-			for j in 3:
-				game.step_play(1.0 / 30.0)
-				await get_tree().process_frame
-			game.step_play(1.0 / 30.0)
-			await snap("perf%d" % q)
-		game.save.quality = 3
-	if want("auto"):
-		await autoplay(true)
-		await autoplay(false)
-	if want("cards"):
-		game.start_run()
-		game.offer_cards()
-		await frames(6)
-		await snap("cards")
+		await frames(4)
+		await snap("a2_golpe")
+		sim(1.0)
+		game.player.kick_cd = 0.0
+		game.player.kick()
+		sim(0.15)
+		await frames(4)
+		await snap("a3_chute")
+		scene(13.6, 4.0, 0.0, -0.2, "bombear", 6.0)
+		var it: Dictionary = game.tower.interact("bomba")
+		game.player.position = it["pos"]
+		game.player.fall_from = it["pos"].y
+		game.player.yaw = atan2(-it["pos"].x, -it["pos"].z)
+		game.player.pitch = -0.25
+		game.fired["bomba1"] = true
+		game.hud.use_held = true
+		await shoot("a4_bombear", 2.5)
+		scene(6.0, 4.6, 0.0, 0.3)
+		game.player.position = Map.polar(3.0, 2.0, 0)
+		game.tower.water_y = 3.0
+		game.player.yaw = atan2(sin(3.0), cos(3.0))
+		await shoot("a5_nadando", 2.0)
 	if want("menus"):
 		game.show_title()
 		game.ui.settings(game.ui.title)
 		await frames(6)
-		await snap("settings")
-		game.ui.shop()
+		await snap("m_ajustes")
+		game.save.parts = 90
+		game.ui.shop(game.ui.title)
 		await frames(6)
-		await snap("shop")
-		game.ui.end(false, 3, 12, 27)
+		await snap("m_oficina")
+		scene(6.0, 4.6, 0.0)
+		game._offer(0)
 		await frames(6)
-		await snap("dead")
+		await snap("m_cartas")
+		scene(7.0, 5.0, 0.0)
+		game._die("drown")
+		await frames(6)
+		await snap("m_morte")
 	get_tree().quit()
-
-# Robô que joga a subida inteira. god=true não morre (para achar erros em todos os andares).
-func autoplay(god: bool) -> void:
-	game.set_process(false)
-	game.start_run()
-	var dt := 1.0 / 30.0
-	var t := 0.0
-	var floor_t := 0.0
-	var n := 0
-	var last_floor := 1
-	var hp_in: float = game.hp
-	while t < 900.0:
-		if game.state == "cards":
-			print("  andar ", last_floor, " limpo em ", snappedf(floor_t, 0.1), "s, vida ", ceili(game.hp), "/", game.max_hp)
-			var opts: Array = game.ups.keys()
-			game.pick(["remo", "folego", "anzol", "couro", "sede"][(last_floor - 1) % 5])
-			last_floor = game.floor_n
-			floor_t = 0.0
-			await get_tree().process_frame
-			continue
-		if game.state != "play":
-			break
-		var p = game.player
-		var best = null
-		var bd := 1e9
-		for e in game.enemies:
-			if e.state != "dead":
-				var d: float = e.position.distance_to(p.position) - e.radius
-				if d < bd:
-					bd = d
-					best = e
-		game.hud.move = Vector2.ZERO
-		p.holding = false
-		if best != null:
-			var to: Vector3 = best.position - p.position
-			p.yaw = lerp_angle(p.yaw, atan2(-to.x, -to.z), 0.3)
-			if bd > 1.8:
-				game.hud.move = Vector2(0, -1)
-				if p.hook_cd <= 0.0 and bd < 9.0:
-					p.hook()
-			if best.state == "windup" and best.st > best.windup * 0.6 and bd < 2.5:
-				p.dodge()
-			if bd < 2.1:
-				p.holding = n % 40 < 24
-				if not p.holding and p.act == "charge":
-					p.attack_up()
-		elif game.cleared and game.level.door_open:
-			p.position = p.position.move_toward(game.level.exit_pos, 4.0 * dt)
-		if god:
-			game.hp = game.max_hp
-		game.step_play(dt)
-		t += dt
-		floor_t += dt
-		n += 1
-		if n % 15 == 0:
-			await get_tree().process_frame
-	var left := []
-	for e in game.enemies:
-		if e.state != "dead":
-			left.append("%s %d" % [e.title, ceili(e.hp)])
-	print("robô (", "imortal" if god else "normal", "): estado=", game.state, " andar=", game.floor_n, " tempo=", snappedf(t, 1.0), "s abates=", game.kills, " conchas=", game.run_shells, " vida=", ceili(game.hp), " vivos=", left)

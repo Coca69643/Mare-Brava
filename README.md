@@ -2,28 +2,29 @@
 
 ## O que é o jogo
 
-Rogue-lite em primeira pessoa para Android, feito para jogar com o celular deitado. Numa noite de tempestade, a maré invade um farol antigo por dentro, e você sobe andar por andar antes que a água te alcance. São 5 andares, com caranguejos gigantes, moreias, afogados de escafandro e, no topo, o Faroleiro Afogado. Você luta com um remo, se esquiva e puxa inimigos com um arpão. A cada andar limpo, escolhe uma página do diário do faroleiro que melhora um jeito de lutar. Se cair, volta ao térreo, mas as conchas que juntou compram vantagens que ficam para sempre.
+Rogue-lite em primeira pessoa para Android, feito para jogar com o celular deitado. Um navio vem para as pedras numa noite de tempestade, e a luz do farol está apagada. Você sobe a torre por uma única escada em espiral, enquanto o mar entra por baixo e sobe atrás de você. Para chegar à lanterna é preciso abrir a grade, ligar as bombas, atravessar a galeria do lado de fora e consertar o mecanismo do relógio, lutando com um remo e um bom chute contra o que a maré devolveu. No caminho, as páginas do diário do faroleiro ensinam um jeito novo de lutar. Se cair, a subida recomeça, mas as peças que juntou compram melhorias que ficam para sempre.
 
-## Changelog: versão 1.0.3
+## Changelog: versão 1.1.0
 
 ### Adicionado
-- Subida de 5 andares, cada um com um arranjo diferente, e chefe no último.
-- Combate com remo (golpe rápido e golpe pesado), esquiva e arpão.
-- Três tipos de criatura e o Faroleiro Afogado.
-- Maré que sobe dentro do andar, deixa você lento e depois tira vida.
-- 11 melhorias sorteadas entre os andares e uma loja de vantagens permanentes.
-- Tela de abertura com o farol na tempestade, sons e ajustes (gráficos, sensibilidade, canhoto, FPS).
+- Uma torre contínua, do térreo à lanterna: dá para ver os andares de cima e de baixo, e o mar pelas aberturas.
+- Gravidade e água de verdade: a maré sobe pela torre, dá para nadar, se agarrar na borda e subir; cair de alto machuca.
+- Objetivos no caminho: manivela, grade, bombas, galeria, corda do relógio e a luz do farol.
+- Chute, que empurra inimigos escada abaixo, quebra caixotes e rola barris; e pulo.
+- O Sineiro, que toca o sino e chama os outros.
+- Braços e mãos segurando o remo em primeira pessoa.
 
 ### Alterado
-- O gênero mudou de sobrevivência para rogue-lite.
-- O jogo foi refeito no motor Godot 4.7.2.
-- A tela fica travada em paisagem.
-- Visual realista, com texturas novas, luz de lampião e sombras.
-- Controles redesenhados para os dois polegares.
+- Criaturas refeitas, cada uma com corpo, jeito de andar e ataque próprios.
+- O Faroleiro luta no topo, com uma corrente, um peso e fogo.
+- Novas opções na oficina de melhorias permanentes; as conchas guardadas viram peças.
 
 ### Removido
-- A ilha e todo o modo sobrevivência (coleta, fabricação, fome, sede e jangada).
-- O modo vertical.
+- Os andares separados e a passagem que levava de um para o outro.
+- Esquiva e arpão, trocados por chute e pulo.
+
+### Corrigido
+- O jogo fechava sozinho depois de derrotar certos inimigos.
 
 ## Como instalar
 

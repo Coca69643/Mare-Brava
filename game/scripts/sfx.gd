@@ -7,7 +7,7 @@ var enabled := true
 var next := 0
 
 func _ready() -> void:
-	for n in ["swing", "heavy", "hit", "crab", "eel", "diver", "boss", "splash", "hurt", "dodge", "harpoon", "shell", "door", "click", "thunder", "loop_storm", "loop_fight"]:
+	for n in ["swing", "heavy", "hit", "eel", "boss", "splash", "hurt", "dodge", "shell", "door", "click", "thunder", "loop_storm", "loop_fight", "kick", "bell", "step", "ratchet", "pump", "crack", "groan", "horn"]:
 		streams[n] = load("res://assets/snd/%s.wav" % n)
 	for i in 10:
 		var p := AudioStreamPlayer.new()

@@ -8,6 +8,7 @@ const DIM := Color(0.93, 0.9, 0.82, 0.72)
 var game
 var title_font: Font
 var root: Control
+var back := Callable()      # o que o botão "voltar" do Android faz nesta tela
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -25,8 +26,8 @@ func _ready() -> void:
 		box.set_corner_radius_all(3)
 		box.content_margin_left = 26
 		box.content_margin_right = 26
-		box.content_margin_top = 10
-		box.content_margin_bottom = 10
+		box.content_margin_top = 8
+		box.content_margin_bottom = 8
 		if s == "focus":
 			box.draw_center = false
 			box.set_border_width_all(0)
@@ -37,6 +38,7 @@ func _ready() -> void:
 	theme = th
 
 func clear() -> void:
+	back = Callable()
 	if root:
 		root.queue_free()
 		root = null
@@ -60,8 +62,8 @@ func _column(parent: Control, center: bool, sep := 14) -> VBoxContainer:
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right"]:
 		m.add_theme_constant_override("margin_" + side, 72)
-	m.add_theme_constant_override("margin_top", 22)
-	m.add_theme_constant_override("margin_bottom", 22)
+	m.add_theme_constant_override("margin_top", 16)
+	m.add_theme_constant_override("margin_bottom", 16)
 	parent.add_child(m)
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -86,11 +88,12 @@ func _label(parent: Node, text: String, fs := 26, col := BONE, big := false, cen
 	parent.add_child(l)
 	return l
 
-func _button(parent: Node, text: String, action: Callable, width := 380) -> Button:
+func _button(parent: Node, text: String, action: Callable, width := 380, tall := 58) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(width, 62)
+	b.custom_minimum_size = Vector2(width, tall)
 	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(func():
 		game.sfx.play("click")
 		action.call_deferred())
@@ -98,35 +101,41 @@ func _button(parent: Node, text: String, action: Callable, width := 380) -> Butt
 	return b
 
 func title() -> void:
-	var v := _column(_screen(), false)
-	_label(v, "Maré Brava", 104, BONE, true, false)
-	_label(v, "A água sobe por dentro do farol. Suba antes dela.", 26, DIM, false, false)
+	var v := _column(_screen(), false, 10)
+	_label(v, "Maré Brava", 92, BONE, true, false)
+	_label(v, "Um navio vem para as pedras. Suba o farol e acenda\na luz antes que a maré suba atrás de você.", 24, DIM, false, false)
 	var gap := Control.new()
-	gap.custom_minimum_size.y = 14
+	gap.custom_minimum_size.y = 6
 	v.add_child(gap)
-	_button(v, "Subir o farol", game.start_run)
-	_button(v, "Loja do faroleiro", shop)
-	_button(v, "Ajustes", settings.bind(title))
-	var info := "Versão 1.0.3"
+	_button(v, "Subir o farol", game.start_run).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	if game.perk("guincho") > 0 and game.save.pumps:
+		_button(v, "Ir de guincho até as bombas", game.start_run.bind(true)).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_button(v, "Oficina do faroleiro", shop.bind(title)).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_button(v, "Ajustes", settings.bind(title)).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var info: String = "Versão " + game.VERSION
 	if game.save.wins > 0:
 		info += "   Farol aceso %d vez(es)" % game.save.wins
 	elif game.save.best > 0:
-		info += "   Melhor subida: %dº andar" % game.save.best
+		info += "   Melhor subida: %d m" % game.save.best
 	_label(v, info, 18, DIM, false, false)
 
-func cards(options: Array) -> void:
-	var v := _column(_screen(0.62), true, 16)
-	_label(v, "Uma página do diário do faroleiro", 38, BONE, true)
+# uma página do diário: escolha uma melhoria
+func cards(options: Array, page_title: String, page_text: String) -> void:
+	var v := _column(_screen(0.7), true, 14)
+	_label(v, page_title, 32, BONE, true)
+	var story := _label(v, page_text, 23, DIM)
+	story.custom_minimum_size.x = 940
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 30)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	var paper: Texture2D = load("res://assets/tex/paper.png")
-	var tilt := [-2.2, 0.6, 2.0]
+	var tilt := [-1.8, 0.5, 1.6]
 	for i in options.size():
 		var o: Array = options[i]
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(290, 390)
+		b.custom_minimum_size = Vector2(290, 300)
 		b.focus_mode = Control.FOCUS_NONE
 		var box := StyleBoxTexture.new()
 		box.texture = paper
@@ -135,27 +144,19 @@ func cards(options: Array) -> void:
 		for s in ["normal", "hover", "focus"]:
 			b.add_theme_stylebox_override(s, box)
 		b.add_theme_stylebox_override("pressed", down)
-		b.pivot_offset = Vector2(145, 195)
+		b.pivot_offset = Vector2(145, 150)
 		b.rotation_degrees = tilt[i]
 		var inner := VBoxContainer.new()
 		inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		inner.offset_left = 26
 		inner.offset_right = -26
-		inner.offset_top = 40
-		inner.offset_bottom = -30
+		inner.offset_top = 30
+		inner.offset_bottom = -22
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inner.add_theme_constant_override("separation", 18)
+		inner.add_theme_constant_override("separation", 14)
 		b.add_child(inner)
 		var ink := Color(0.17, 0.1, 0.05)
-		for part in [[o[1], 30, true], ["", 0, false], [o[2], 24, false]]:
-			if part[1] == 0:
-				var line := ColorRect.new()
-				line.color = Color(ink, 0.5)
-				line.custom_minimum_size = Vector2(90, 2)
-				line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-				line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				inner.add_child(line)
-				continue
+		for part in [[o[1], 28, true], [o[2], 23, false]]:
 			var l := _label(inner, part[0], part[1], ink, part[2])
 			l.add_theme_constant_override("outline_size", 0)
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -166,24 +167,35 @@ func cards(options: Array) -> void:
 			game.sfx.play("click")
 			game.pick.call_deferred(o[0]))
 		row.add_child(b)
+	_label(v, "Escolha uma. A vida volta um pouco enquanto você lê.", 19, DIM)
 
-func end(win: bool, floor_n: int, kills: int, shells: int) -> void:
-	var v := _column(_screen(0.66), true)
-	_label(v, "O farol está aceso" if win else "A maré te levou", 68, BONE, true)
-	_label(v, "Você venceu o Faroleiro Afogado." if win else "Você caiu no %dº andar." % floor_n, 28, DIM)
-	_label(v, "Criaturas vencidas: %d     Conchas ganhas: %d" % [kills, shells], 26)
-	_button(v, "Subir de novo", game.start_run).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_button(v, "Loja do faroleiro", shop).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_button(v, "Voltar ao início", game.show_title).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+func _clock(s: int) -> String:
+	return "%d:%02d" % [s / 60, s % 60]
+
+func end(win: bool, cause: String, stats: Dictionary) -> void:
+	var v := _column(_screen(0.66), true, 12)
+	var why: String = {"drown": "Você se afogou", "fall": "A queda foi grande demais", "fire": "O fogo te pegou"}.get(cause, "A torre te venceu")
+	_label(v, "O farol está aceso" if win else why, 62, BONE, true)
+	if win:
+		_label(v, "O navio passou. Subida completa em %s." % _clock(stats["time"]), 28, DIM)
+	else:
+		_label(v, "Você chegou a %d metros. Faltava: %s." % [stats["height"], String(stats["goal"]).to_lower()], 26, DIM)
+	_label(v, "Criaturas vencidas: %d     Peças ganhas: %d" % [stats["kills"], stats["parts"]], 24)
+	_button(v, "Subir de novo", game.start_run)
+	_button(v, "Oficina do faroleiro", shop.bind(end.bind(win, cause, stats)))
+	_button(v, "Voltar ao início", game.show_title)
+	back = game.show_title
 
 func pause_menu() -> void:
 	var v := _column(_screen(0.6), true)
 	_label(v, "Pausa", 56, BONE, true)
+	_label(v, "Objetivo: " + game.GOALS.get(game.stage, ""), 24, DIM)
 	_button(v, "Continuar", game.resume)
 	_button(v, "Ajustes", settings.bind(pause_menu))
 	_button(v, "Desistir da subida", game.show_title)
+	back = game.resume
 
-func settings(back: Callable) -> void:
+func settings(go_back: Callable) -> void:
 	var v := _column(_screen(0.72), true, 10)
 	_label(v, "Ajustes", 46, BONE, true)
 	var grid := GridContainer.new()
@@ -212,20 +224,31 @@ func settings(back: Callable) -> void:
 				"sens":
 					game.save.sens = sens[(sens.find(game.save.sens) + 1) % sens.size()]
 				_:
-					game.save[key] = not game.save[key]
+					game.save.set(key, not game.save.get(key))
 			b.text = text.call()
 			game.apply_settings())
-	_button(v, "Voltar", back).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_button(v, "Voltar", go_back)
+	back = go_back
 
-func shop() -> void:
-	var v := _column(_screen(0.72), true, 12)
-	_label(v, "Loja do faroleiro", 46, BONE, true)
-	_label(v, "Você tem %d conchas. O que comprar fica para sempre." % game.save.shells, 24, DIM)
-	for id in game.PERKS:
-		var p: Array = game.PERKS[id]
+func shop(go_back: Callable) -> void:
+	var v := _column(_screen(0.74), true, 12)
+	_label(v, "Oficina do faroleiro", 42, BONE, true)
+	_label(v, "Você tem %d peças. O que montar aqui fica para sempre." % game.save.parts, 23, DIM)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 12)
+	v.add_child(grid)
+	for id in game.SHOP:
+		var p: Array = game.SHOP[id]
 		var lv: int = game.perk(id)
 		var costs: Array = p[2]
-		var price := "máximo" if lv >= costs.size() else "%d conchas" % costs[lv]
-		var b := _button(v, "%s (nível %d): %s. %s" % [p[0], lv, p[1], price], func(): game.buy(id), 720)
-		b.disabled = lv >= costs.size() or game.save.shells < costs[mini(lv, costs.size() - 1)]
-	_button(v, "Voltar", game.back_from_shop).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var price := "completo" if lv >= costs.size() else "%d peças" % costs[lv]
+		var level := "" if costs.size() == 1 else "  %d/%d" % [lv, costs.size()]
+		var b := _button(grid, "%s%s   %s\n%s" % [p[0], level, price, p[1]], func():
+			game.buy(id)
+			shop(go_back), 520, 80)
+		b.add_theme_font_size_override("font_size", 23)
+		b.disabled = lv >= costs.size() or game.save.parts < costs[mini(lv, costs.size() - 1)]
+	_button(v, "Voltar", go_back)
+	back = go_back

@@ -212,9 +212,94 @@ def sounds():
     x = tone(720, .06) * env(np.zeros(L(.06)), .001, .012); wav("click", x, .4)
     x = band(L(3.5), 25, 260, .8) * env(np.zeros(L(3.5)), .03, 1.0) * (.6 + .4 * np.sin(2 * np.pi * 5 * t(3.5)) ** 2) + band(L(3.5), 500, 3000) * env(np.zeros(L(3.5)), .005, .12) * .6; wav("thunder", x, .9)
 
+def textures_torre():
+    """Materiais da torre contínua (acrescentados no fim para não mudar os anteriores)."""
+    n = 512
+    u = np.arange(n) / n
+    # cantaria: blocos grandes de pedra, úmidos, com limo e sal
+    rows, cols = 9, 5
+    warp = (fbm(n, 12, 4) - .5) * .018
+    Y = u[:, None] + warp; X = u[None, :] + warp
+    r = np.floor(Y * rows).astype(int) % rows
+    off = rng.random(rows)
+    Xo = X * cols + off[r]
+    c = np.floor(Xo).astype(int) % cols
+    fy = (Y * rows) % 1; fx = Xo % 1
+    edge = np.minimum(np.minimum(fx, 1 - fx) * (n / cols), np.minimum(fy, 1 - fy) * (n / rows))
+    face = smooth(1.5, 7.0, edge + (fbm(n, 24, 4) - .5) * 9)
+    tone = rng.random((rows, cols))[r, c]
+    col = mix([74, 72, 68], [132, 124, 108], tone) * (.55 + .9 * fbm(n, 18, 6, .66))[..., None]
+    col = mix([34, 32, 28], col, face)
+    col = mix(col, [30, 34, 30], smooth(.5, .72, fbm(n, 4, 6)) * .7)                 # manchas de umidade
+    col = mix(col, [54, 70, 34], smooth(.56, .76, fbm(n, 7, 5)) * (1 - face * .6))   # limo
+    col = mix(col, [178, 174, 160], smooth(.62, .8, fbm(n, 9, 6, .7)) * .45 * face)  # sal
+    save("stone", col)
+    normal("stone", face * 1.3 + fbm(n, 20, 6, .65) * .9, 2.4)
+    # assoalho: tábuas grossas com pregos
+    planks = 6
+    pi = np.floor(u * planks).astype(int) % planks
+    fx = (u * planks) % 1
+    grain = vnoise(n, 128, 6) * .5 + vnoise(n, 256, 12) * .2 + fbm(n, 5, 4) * .3
+    wood = mix([44, 30, 19], [112, 84, 56], smooth(.25, .75, grain)) * (.7 + .5 * rng.random(planks)[pi])[None, :, None]
+    seam = smooth(0, .03, np.minimum(fx, 1 - fx))[None, :] * np.ones((n, 1))
+    cut = rng.random(planks)
+    butt = np.stack([smooth(0, .006, np.abs(((u - cut[k]) % 1.0))) for k in range(planks)], 0)[pi].T
+    seam = seam * butt
+    wood = mix(wood, [96, 96, 88], smooth(.56, .8, fbm(n, 6, 5)) * .45)
+    wood = mix([10, 7, 4], wood, seam)
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    nails = np.zeros((n, n))
+    for k in range(planks):
+        for dy in (-.025, .025):
+            for dx in (.25, .75):
+                nails = np.maximum(nails, smooth(.009, .005, np.hypot(xx - (k + dx) / planks, ((yy - cut[k] - dy + .5) % 1) - .5)))
+    wood = mix(wood, [70, 44, 28], nails)
+    save("plank", wood)
+    normal("plank", seam + grain * .35 + nails * .6, 2.2)
+    # ferro pintado, descascando em ferrugem
+    chips = smooth(.5, .56, fbm(n, 7, 6, .65))
+    paint = mix([34, 52, 48], [58, 80, 70], fbm(n, 12, 5))
+    rustc = mix([80, 34, 14], [158, 82, 30], fbm(n, 40, 4))
+    col = mix(paint, rustc, chips)
+    col = mix(col, [120, 60, 24], smooth(.6, .8, vnoise(n, 60, 3)) * .5)   # escorridos
+    save("rust", col)
+    normal("rust", (1 - chips) * .5 + fbm(n, 64, 3) * chips * .6, 2.0)
+    # grade de ferro (com transparência)
+    m = 256
+    yy, xx = np.mgrid[0:m, 0:m] / m
+    k = 6
+    bar = np.maximum(smooth(.16, .12, np.abs((xx * k) % 1 - .5) * -1 + .5), smooth(.16, .12, np.abs((yy * k) % 1 - .5) * -1 + .5))
+    col = mix([50, 46, 42], [120, 66, 34], smooth(.45, .65, fbm(m, 6, 5)))
+    rgba = np.dstack([np.clip(col, 0, 255), bar * 255]).astype(np.uint8)
+    Image.fromarray(rgba, "RGBA").save(os.path.join(TEX, "grate.png"), optimize=True)
+    # rocha do mar
+    d1, d2, ident = voronoi(n, 6)
+    ridge = smooth(.0, .05, d2 - d1)
+    col = mix([30, 34, 36], [86, 84, 76], fbm(n, 8, 6, .65)) * (.7 + .5 * rng.random(36)[ident])[..., None]
+    col = mix([14, 16, 18], col, ridge * .7 + .3)
+    save("rock", col)
+    normal("rock", ridge + fbm(n, 16, 6) * 1.2, 2.5)
+
+def sons_torre():
+    L = lambda d: int(R * d)
+    Z = lambda d: np.zeros(L(d))
+    x = tone(np.linspace(140, 55, L(.22)), .22) * env(Z(.22), .002, .07) + band(L(.22), 200, 1500) * env(Z(.22), .001, .04); wav("kick", x, .95)
+    x = sum(tone(f, 2.6) * env(Z(2.6), .002, d) * a for f, a, d in [(392, 1, .9), (523.3, .5, .7), (932, .35, .35), (1244, .2, .2), (196, .6, 1.2)]); wav("bell", x, .75)
+    x = band(L(.09), 120, 900) * env(Z(.09), .002, .025) + tone(95, .09) * env(Z(.09), .002, .02) * .5; wav("step", x, .5)
+    x = np.zeros(L(.9))
+    for i in range(14):
+        s = L(i * .06); c = (band(L(.03), 700, 4000) + tone(420 + 30 * (i % 3), .03)) * env(Z(.03), .001, .008); x[s:s + len(c)] += c
+    wav("ratchet", x, .6)
+    x = band(L(1.1), 60, 500) * env(Z(1.1), .02, .4) + tone(np.linspace(130, 70, L(1.1)), 1.1) * env(Z(1.1), .05, .5); wav("pump", x, .7)
+    x = band(L(.5), 500, 5000) * env(Z(.5), .001, .09) + band(L(.5), 80, 400) * env(Z(.5), .001, .15); wav("crack", x, .9)
+    tt = t(2.2); x = np.sign(np.sin(2 * np.pi * np.cumsum(52 + 9 * np.sin(2 * np.pi * 1.7 * tt)) / R)) * np.sin(np.pi * tt / 2.2) ** 2
+    f = np.fft.rfft(x); f[np.fft.rfftfreq(len(x), 1 / R) > 700] *= .08; wav("groan", np.fft.irfft(f, len(x)) + band(len(tt), 100, 600) * np.sin(np.pi * tt / 2.2) ** 2 * .5, .7)
+    tt = t(3.0); x = tone(110, 3.0) * .6 + tone(164.8, 3.0) * .4 + tone(220, 3.0) * .25
+    wav("horn", x * np.minimum(1, tt / .25) * np.minimum(1, (3.0 - tt) / .6), .7)
+
 if __name__ == "__main__":
     os.makedirs(TEX, exist_ok=True); os.makedirs(SND, exist_ok=True)
-    textures(); sounds()
+    textures(); sounds(); textures_torre(); sons_torre()
     print("ok")
 
 def icons():
